@@ -94,3 +94,46 @@
 #PersonaManagement.ssa-sea-panel #ssa-root .ssa-row>button{background:transparent!important;border:0!important}
 #PersonaManagement.ssa-sea-panel #ssa-root .ssa-row.selected{background:#d5ebfc!important;outline:2px solid #83b9df}
 #PersonaManagement.ssa-sea-panel #ssa-root .ssa-row:not(.ssa-folder-head):not(.ssa-child){border-bottom-color:#cfe4ef}
+
+/* v1.0.3 shared spacing, symmetrical native select label */
+#ssa-root{padding-bottom:0!important}
+#ssa-root .ssa-pager{margin:5px 0 0}
+#PersonaManagement #persona-management-block{row-gap:5px!important}
+#PersonaManagement .persona_management_left_column{min-height:0!important;margin-bottom:0!important;padding-bottom:0!important}
+#PersonaManagement .persona_management_right_column{margin-top:0!important;padding-top:2px!important}
+#PersonaManagement #form_upload_avatar{display:none}
+#ssa-root .ssa-searchbar select{text-align:center!important;text-align-last:center!important;padding-left:5px!important;padding-right:5px!important}
+#ssa-root .ssa-update{display:flex;align-items:center;gap:8px;padding:8px 2px 2px;margin-top:6px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+#ssa-root .ssa-update button{flex:none;width:auto;max-width:45%;white-space:normal}
+/* All decorative styling is restricted to the persona management drawer. */
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="porcelain"]{
+ --paper:#faf7f0;--ink:#38618a;--line:#b9cbd9;--icon:#739eb9;--wash:#deebf4;--surface:rgba(255,253,247,.69);--motif:url("porcelain.svg");--motif-size:255px;
+}
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="letter"]{
+ --paper:#f1e7d5;--ink:#40576f;--line:#b7b4ad;--icon:#79909e;--wash:#dbe1e3;--surface:rgba(250,244,232,.60);--motif:url("letter.svg");--motif-size:285px;
+}
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="camellia"]{
+ --paper:#fffaf5;--ink:#3f688e;--line:#c6d3dc;--icon:#8ab0c7;--wash:#e2ecf2;--surface:rgba(255,250,245,.48);--motif:url("camellia.svg");--motif-size:220px;
+}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]){
+ --SmartThemeBodyColor:var(--ink);--SmartThemeEmColor:var(--ink);--SmartThemeQuoteColor:var(--icon);--SmartThemeBorderColor:var(--line);--SmartThemeBlurTintColor:var(--paper);
+ background-color:var(--paper)!important;background-image:var(--motif)!important;background-repeat:repeat!important;background-size:var(--motif-size)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="letter"]{
+ background-image:var(--motif),repeating-linear-gradient(117deg,rgba(116,89,50,.024) 0px,transparent 1px,transparent 4px),radial-gradient(ellipse at 15% 40%,rgba(165,132,78,.07),transparent 75%)!important;
+ background-size:var(--motif-size),auto,auto!important
+}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root.sea{
+ --ssa-card:var(--surface);--ssa-accent:var(--wash);--ssa-text:var(--ink);color:var(--ink)!important
+}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) :is(.standoutHeader,.menu_button,button,input:not([type=checkbox]):not([type=range]):not([type=hidden]):not([type=file]),textarea,select,.ssa-folder-head,.ssa-child){
+ background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important
+}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) :is(h3,h4,h5,label,#your_name,.persona_management_right_column){color:var(--ink)!important}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root :is(.ssa-folder-head>i:first-child,.ssa-tier-icon,.ssa-chevron,.ssa-count){color:var(--icon)!important}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root .ssa-row.selected{background:var(--wash)!important;color:var(--ink)!important;outline:2px solid var(--icon)!important}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root :is(.ssa-note,.ssa-summary){color:var(--ink)!important;opacity:.72}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root input::placeholder{color:var(--ink)!important;opacity:.55!important}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root .ssa-row:not(.ssa-folder-head):not(.ssa-child){border-bottom-color:var(--line)}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #ssa-root :is(.ssa-toolbar:first-child>button,.ssa-row>button){background:transparent!important;border:0!important}
+#PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"],[data-ssa-theme="camellia"]) #persona_delete_button{color:#ad4f4f!important}
