@@ -1,0 +1,12 @@
+{
+  "display_name": "海盐人设档案",
+  "loading_order": 90,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "抹茶",
+  "version": "1.0.0",
+  "homePage": "https://github.com/zhishimocha/sea-salt-persona-archive",
+  "auto_update": false
+}
