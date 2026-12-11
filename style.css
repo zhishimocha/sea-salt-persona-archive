@@ -134,3 +134,8 @@
 #PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"]) #ssa-root .ssa-row:not(.ssa-folder-head):not(.ssa-child){border-bottom-color:var(--line)}
 #PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"]) #ssa-root :is(.ssa-toolbar:first-child>button,.ssa-row>button){background:transparent!important;border:0!important}
 #PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"]) #persona_delete_button{color:#ad4f4f!important}
+
+/* Compact mobile persona actions; native handlers remain intact. */
+#ssa-root .ssa-searchbar .ssa-current-delete{width:38px!important;min-width:38px!important;color:#ad4f4f!important;flex-shrink:0;}
+#PersonaManagement .ssa-create-persona{margin-left:auto!important;flex:0 0 auto;white-space:nowrap;min-width:48px;}
+#PersonaManagement .ssa-create-persona[hidden]{display:none!important;}
