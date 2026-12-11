@@ -34,7 +34,7 @@ if(menu===id){const m=el('div','ssa-toolbar ssa-actions');button('备注',()=>{c
 async function createTier(id){if(cfg.parents[id]){alert('请从主档案创建档位');return}const before=new Set(await getUserAvatars(false));await setUserAvatar(id);const btn=document.querySelector('#persona_duplicate_button');if(!btn){alert('原生复制按钮不可用');return}btn.click();alert('请在原生复制窗口确认，复制完成后使用「关联已有档位」建立关系。新档位仍是独立原生人设。');menu=null;render()}
 function renderSettings(p){const s=el('div','ssa-settings');const line=(label,fn)=>{const l=el('label','',label);fn(l);s.append(l)};line('主题',l=>select([['native','跟随酒馆'],['sea','海盐蓝'],['porcelain','青花瓷'],['letter','旧时笺']],cfg.options.theme,v=>set('theme',v),l));for(const [k,t] of [['perPage','每页角色'],['inner','初始人设数']])line(t,l=>select([['5','5'],['10','10'],['20','20']],String(cfg.options[k]),v=>set(k,Number(v)),l));line('默认排序',l=>select([['asc','A–Z'],['desc','Z–A'],['frequent','最常游玩'],['recent','最近游玩']],cfg.options.sort,v=>set('sort',v),l));for(const [k,t] of [['auto','自动展开当前角色'],['count','显示人设数量'],['summary','显示描述摘要']])line(t,l=>checkbox(cfg.options[k],v=>set(k,v),l));const b=el('div','ssa-toolbar');button('导出配置',exportConfig,b);button('导入配置',importConfig,b);button('重新读取绑定',refresh,b);button('恢复默认设置',()=>{cfg.options={...defaults};save();render()},b);button('原生列表',()=>{root.hidden=true;document.querySelector('#PersonaManagement')?.classList.remove('ssa-sea-panel');document.querySelector('#create_dummy_persona')?.parentElement?.classList.remove('ssa-native-hidden');native.classList.remove('ssa-native-hidden');document.querySelector('#ssa-return').hidden=false},b);s.append(b);renderUpdate(s);p.append(s)}
 
-const VERSION='1.0.5';
+const VERSION='1.0.6';
 let updateState='idle',updateMessage='',updateBusy=false;
 function extensionTarget(){
  const id=Object.keys(extensionTypes).find(x=>x.split('/').pop()==='sea-salt-persona-archive');
@@ -85,7 +85,8 @@ if(!keys.length)root.append(el('div','','没有匹配的人设'));const nav=el('
 
 const activity=new Map(), scanned=new Set(), pending=new Set();
 let scanning=false;
-const activitySort=()=>['frequent','recent'].includes(cfg.options.sort);
+const activitySort=()=>cfg.options.sort==='frequent';
+function nativeRecent(k){const i=k.indexOf(':'),type=k.slice(0,i),id=k.slice(i+1);const item=type==='group'?groups.find(g=>String(g.id)===id):characters.find(ch=>ch.avatar===id);return Number(item?.date_last_chat)||0;}
 function noteActivity(k,stamp){
  if(!k||k==='unbound'||!Number.isFinite(stamp)||stamp<=0)return;
  let a=activity.get(k);if(!a)activity.set(k,a={days:new Set(),last:0});
@@ -138,6 +139,7 @@ function compareFolders(a,b,c){
  if(a===b)return 0;
  if(a==='unbound')return 1;if(b==='unbound')return -1;
  const alphabetical=()=>title(a).localeCompare(title(b),'zh-CN');
+ if(cfg.options.sort==='recent')return nativeRecent(b)-nativeRecent(a)||alphabetical();
  if(activitySort()){
   const x=activity.get(a),y=activity.get(b);
   if(cfg.options.sort==='frequent'){const diff=(y?.days.size||0)-(x?.days.size||0);if(diff)return diff;}
@@ -158,6 +160,7 @@ window.fetch=async function(input,init){
  const response=await originalFetch.apply(this,arguments);
  try{
   const url=new URL(typeof input==='string'?input:input.url,location.href);
+  if(url.origin===location.origin&&response.ok&&['/api/chats/save','/api/chats/group/save'].includes(url.pathname)&&cfg?.options.sort==='recent'&&root&&!root.hidden)render(false);
   if(url.origin===location.origin&&url.pathname==='/api/extensions/update'&&response.ok&&typeof init?.body==='string'){
    const req=JSON.parse(init.body);
    if(String(req.extensionName).split('/').pop()==='sea-salt-persona-archive'){
