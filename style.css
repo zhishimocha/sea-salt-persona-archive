@@ -136,6 +136,22 @@
 #PersonaManagement.ssa-sea-panel:is([data-ssa-theme="porcelain"],[data-ssa-theme="letter"]) #persona_delete_button{color:#ad4f4f!important}
 
 /* Compact mobile persona actions; native handlers remain intact. */
-#ssa-root .ssa-searchbar .ssa-current-delete{width:38px!important;min-width:38px!important;color:#ad4f4f!important;flex-shrink:0;}
-#PersonaManagement .ssa-create-persona{margin-left:auto!important;flex:0 0 auto;white-space:nowrap;min-width:48px;}
+
+#PersonaManagement .ssa-create-persona{margin-left:0!important;flex:0 0 auto;white-space:nowrap;min-width:48px;}
 #PersonaManagement .ssa-create-persona[hidden]{display:none!important;}
+
+/* v1.0.8: integrated list controls and compact update entry */
+#ssa-root .ssa-searchbar{grid-template-columns:minmax(0,1fr) auto}
+#ssa-root .ssa-searchbar .ssa-filter-trigger{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:3px 9px!important;width:auto!important}
+#ssa-root .ssa-filter-panel{border:1px solid var(--SmartThemeBorderColor);border-radius:9px;padding:9px;margin:5px 0 8px;background:var(--ssa-card)}
+#ssa-root .ssa-filter-label{font-size:.8em;opacity:.75;margin:2px 0 5px}
+#ssa-root .ssa-filter-options{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+#ssa-root .ssa-filter-options:last-child{margin-bottom:0}
+#ssa-root .ssa-filter-options button{flex:1 1 auto;white-space:nowrap}
+#PersonaManagement #ssa-root .ssa-filter-options .ssa-choice-active{background:var(--ssa-accent)!important;color:var(--ssa-text)!important;outline:1px solid currentColor;outline-offset:-1px}
+#ssa-root:not(.sea) .ssa-filter-options .ssa-choice-active{background:color-mix(in srgb,currentColor 12%,transparent)!important;color:inherit!important}
+#ssa-root .ssa-update-trigger{position:relative}
+#ssa-root .ssa-update-dot{position:absolute;right:1px;top:0;width:7px;height:7px;border-radius:50%;background:#65ac79;pointer-events:none}
+#PersonaManagement .ssa-description-delete{margin-left:auto!important;flex:0 0 auto;color:#ad4f4f!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:3px 6px;min-width:24px}
+#PersonaManagement .ssa-description-delete[hidden]{display:none!important}
+#PersonaManagement .ssa-create-persona{padding:3px 7px!important}
