@@ -1,5 +1,5 @@
 import { power_user } from '../../../power-user.js';
-import { chat, characters, getRequestHeaders, saveSettings, saveSettingsDebounced, eventSource, event_types, getThumbnailUrl } from '../../../../script.js';
+import { chat, chat_metadata, saveMetadata, characters, getRequestHeaders, saveSettings, saveSettingsDebounced, eventSource, event_types, getThumbnailUrl } from '../../../../script.js';
 import { groups } from '../../../group-chats.js';
 import { getCurrentConnectionObj, getUserAvatars, setUserAvatar, user_avatar } from '../../../personas.js';
 import { extension_settings, extensionTypes } from '../../../extensions.js';
@@ -50,7 +50,7 @@ function openNoteEditor(id){
 async function createTier(id){if(cfg.parents[id]){alert('请从主档案创建档位');return}const before=new Set(await getUserAvatars(false));await setUserAvatar(id);const btn=document.querySelector('#persona_duplicate_button');if(!btn){alert('原生复制按钮不可用');return}btn.click();alert('请在原生复制窗口确认，复制完成后使用「关联已有档位」建立关系。新档位仍是独立原生人设。');menu=null;render()}
 function renderSettings(p){const s=el('div','ssa-settings');const line=(label,fn)=>{const l=el('label','',label);fn(l);s.append(l)};line('主题',l=>select([['native','跟随酒馆'],['sea','海盐蓝'],['porcelain','青花瓷'],['letter','旧时笺']],cfg.options.theme,v=>set('theme',v),l));for(const [k,t] of [['perPage','每页角色'],['inner','初始人设数']])line(t,l=>select([['5','5'],['10','10'],['20','20']],String(cfg.options[k]),v=>set(k,Number(v)),l));for(const [k,t] of [['auto','自动展开当前角色'],['count','显示人设数量'],['summary','显示描述摘要']])line(t,l=>checkbox(cfg.options[k],v=>set(k,v),l));const b=el('div','ssa-toolbar');button('导出配置',exportConfig,b);button('导入配置',importConfig,b);button('重新读取绑定',refresh,b);button('恢复默认设置',()=>{cfg.options={...defaults};save();render()},b);button('原生列表',()=>{root.hidden=true;setArchiveControls(false);document.querySelector('#PersonaManagement')?.classList.remove('ssa-sea-panel');document.querySelector('#create_dummy_persona')?.parentElement?.classList.remove('ssa-native-hidden');native.classList.remove('ssa-native-hidden');document.querySelector('#ssa-return').hidden=false},b);s.append(b);p.append(s)}
 
-const VERSION='1.0.10';
+const VERSION='1.0.11';
 let updateState='unknown',updateMessage='',updateBusy=false,filterOpen=false,lastUpdateCheck=0;
 function extensionTarget(){
  const id=Object.keys(extensionTypes).find(x=>x.split('/').pop()==='sea-salt-persona-archive');
@@ -107,10 +107,45 @@ function renderFilter(p){
  p.append(panel);
 }
 async function unlink(){const ids=[...picked];if(!ids.length)return;const count=ids.reduce((n,id)=>n+links(id).length,0);if(!confirm('解除 '+ids.length+' 个人设的全部角色/群组绑定（'+count+' 条）？不会解除独立聊天锁定。'))return;for(const id of ids){if(power_user.persona_descriptions[id]&&Array.isArray(descriptor(id).connections))descriptor(id).connections=[]}save();picked.clear();await getUserAvatars(true);await refresh()}
-async function remove(){const ids=[...picked];if(!ids.length)return;const info=ids.map(id=>name(id)+'：'+links(id).map(c=>title(key(c))).join('、')).join('\n');if(!confirm('选中 '+ids.length+' 个人设。删除不可逆；历史聊天锁定无法完整枚举。\n'+info))return;if(!confirm('为保护原生数据，请逐个在原生删除确认框中确认。继续打开首个人设？'))return;await setUserAvatar(ids[0]);document.querySelector('#persona_delete_button')?.click();picked.delete(ids[0]);await refresh()}
+let deletingBatch=false;
+async function remove(){
+ if(deletingBatch)return;
+ const ids=[...picked].filter(id=>avatars.includes(id)&&Object.hasOwn(power_user.personas,id));
+ if(!ids.length)return;
+ const info=ids.map(id=>name(id)).join('、');
+ if(!confirm('确认永久删除选中的 '+ids.length+' 个人设？\n'+info+'\n此操作不可撤销，不会删除角色卡或聊天记录。历史聊天中的人设锁定可能失效。'))return;
+ deletingBatch=true;
+ const failed=[],removed=[];let metadataChanged=false;
+ try{
+  for(const id of ids){
+   try{
+    const res=await originalFetch('/api/avatars/delete',{method:'POST',headers:getRequestHeaders(),body:JSON.stringify({avatar:id})});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    delete power_user.personas[id];delete power_user.persona_descriptions[id];
+    delete cfg.notes[id];delete cfg.parents[id];
+    for(const child of Object.keys(cfg.parents))if(cfg.parents[child]===id)delete cfg.parents[child];
+    if(power_user.default_persona===id)power_user.default_persona=null;
+    if(chat_metadata.persona===id){delete chat_metadata.persona;metadataChanged=true}
+    removed.push(id);picked.delete(id);avatars=avatars.filter(x=>x!==id);
+   }catch(e){failed.push(id);console.error(KEY,'删除人设失败',id,e)}
+  }
+  if(metadataChanged)await saveMetadata();
+  await saveSettings();
+  const remaining=await getUserAvatars(true);
+  if(removed.includes(user_avatar)&&remaining.length){
+   const next=[chat_metadata.persona,power_user.default_persona,...remaining].find(id=>remaining.includes(id));
+   if(next)await setUserAvatar(next,{toastPersonaNameChange:false,navigateToCurrent:true});
+  }
+  await saveSettings();
+  await refresh();
+  if(failed.length)alert('已删除 '+removed.length+' 项；失败 '+failed.length+' 项，失败项仍保留勾选，可重试。');
+  else {batch=false;globalThis.toastr?.success('已删除 '+removed.length+' 个人设')}
+ }catch(e){alert('已删除 '+removed.length+' 项，后续刷新或保存失败：'+e.message)}
+ finally{deletingBatch=false;render()}
+}
 function render(loadHistory=true){if(!root||root.hidden)return;const active=document.activeElement;const wasSearch=active?.id==='ssa-search';const caret=wasSearch?active.selectionStart:null;root.replaceChildren();root.classList.toggle('sea',cfg.options.theme!=='native');const panel=document.querySelector('#PersonaManagement');if(panel){panel.classList.toggle('ssa-sea-panel',cfg.options.theme!=='native');panel.dataset.ssaTheme=cfg.options.theme;}const c=current();if(c!==lastCurrent){lastCurrent=c;focus=null;selectedFolder=c;if(cfg.options.auto){expanded=new Set(c?[c]:[]);if(filter==='unbound')expanded.add('unbound');page=0}}
 const top=el('div','ssa-toolbar');const brand=el('span','ssa-brand');brand.append(el('i','fa-solid fa-book-open'),document.createTextNode(' 海盐人设档案'));top.append(brand);const upd=iconButton('fa-arrows-rotate','版本更新',()=>{if(updateState==='available')void installAvailableUpdate();else if(!updateBusy)globalThis.toastr?.info(updateMessage||'正在自动检查更新')},top);upd.classList.add('ssa-update-trigger');iconButton('fa-list-check','批量管理',()=>{batch=!batch;if(!batch)picked.clear();render()},top);iconButton('fa-gear','设置',()=>{settings=!settings;render()},top);root.append(top);refreshUpdateIcon();
-const bar=el('div','ssa-toolbar ssa-searchbar');const search=el('input','text_pole');search.id='ssa-search';search.type='text';search.placeholder='搜索人设 / 备注';search.value=query;search.style.flex='1';search.oninput=()=>{query=search.value;page=0;render()};bar.append(search);const filterButton=button(({all:'全部',bound:'已绑定',unbound:'未绑定'})[filter],()=>{filterOpen=!filterOpen;render(false)},bar,'筛选与排序');filterButton.classList.add('ssa-filter-trigger');filterButton.setAttribute('aria-expanded',String(filterOpen));filterButton.append(el('i','fa-solid fa-sliders'));root.append(bar);if(filterOpen)renderFilter(root);if(settings)renderSettings(root);if(batch){const b=el('div','ssa-toolbar','已选 '+picked.size+' 项');button('解除绑定',unlink,b);button('删除',remove,b);button('清空选择',()=>{picked.clear();render()},b);root.append(b)}
+const bar=el('div','ssa-toolbar ssa-searchbar');const search=el('input','text_pole');search.id='ssa-search';search.type='text';search.placeholder='搜索人设 / 备注';search.value=query;search.style.flex='1';search.oninput=()=>{query=search.value;page=0;render()};bar.append(search);const filterButton=button(({all:'全部',bound:'已绑定',unbound:'未绑定'})[filter],()=>{filterOpen=!filterOpen;render(false)},bar,'筛选与排序');filterButton.classList.add('ssa-filter-trigger');filterButton.setAttribute('aria-expanded',String(filterOpen));filterButton.append(el('i','fa-solid fa-sliders'));root.append(bar);if(filterOpen)renderFilter(root);if(settings)renderSettings(root);if(batch){const b=el('div','ssa-toolbar','已选 '+picked.size+' 项');button('解除绑定',unlink,b);button(deletingBatch?'删除中…':'删除',remove,b).disabled=deletingBatch;button('清空选择',()=>{picked.clear();render()},b);root.append(b)}
 const map=new Map();for(const id of avatars){if(!power_user.personas[id])continue;const ks=[...new Set(links(id).filter(x=>x&&x.type&&x.id).map(key))];for(const k of ks.length?ks:['unbound']){if(filter==='bound'&&k==='unbound'||filter==='unbound'&&k!=='unbound')continue;if(!matches(id)&&!title(k).toLowerCase().includes(query.toLowerCase()))continue;if(!map.has(k))map.set(k,[]);map.get(k).push(id)}}
 if(loadHistory)queueActivity(map.keys());const keys=[...map.keys()].sort((a,b)=>compareFolders(a,b,c));const total=Math.max(1,Math.ceil(keys.length/cfg.options.perPage));page=Math.min(page,total-1);for(const k of keys.slice(page*cfg.options.perPage,(page+1)*cfg.options.perPage)){const f=el('div','ssa-folder');const open=expanded.has(k)||!!query;const h=el('div','ssa-row ssa-folder-head'+(focus===k?' selected':''));h.append(el('i','fa-regular '+(open?'fa-folder-open':'fa-folder')),el('span','ssa-name',title(k)));if(cfg.options.count)h.append(el('span','ssa-count',String(map.get(k).length)));h.append(el('i','fa-solid '+(open?'fa-chevron-down':'fa-chevron-right')+' ssa-chevron'));h.onclick=()=>{if(expanded.has(k)){expanded.delete(k);focus=k}else{expanded.add(k);focus=k}render()};f.append(h);if(open){const items=rows(map.get(k));for(const [id,child] of items.slice(0,more.has(k)?Infinity:cfg.options.inner))row(id,k,child,f);if(items.length>cfg.options.inner)button(more.has(k)?'收起':'展开更多',()=>{more.has(k)?more.delete(k):more.add(k);render()},f)}root.append(f)}
 if(!keys.length)root.append(el('div','','没有匹配的人设'));const nav=el('div','ssa-pager');const prev=button('‹',()=>{page--;render()},nav);prev.disabled=page===0;nav.append(el('span','',page+1+' / '+total));const next=button('›',()=>{page++;render()},nav);next.disabled=page>=total-1;root.append(nav);if(wasSearch){search.focus();if(caret!==null)search.setSelectionRange(caret,caret)}}
