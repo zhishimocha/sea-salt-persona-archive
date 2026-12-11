@@ -172,3 +172,18 @@
 #PersonaManagement .ssa-note-dialog-actions button{width:auto;min-width:60px;padding:5px 12px}
 #PersonaManagement.ssa-sea-panel .ssa-note-dialog .ssa-note-save{background:var(--wash,#d7edfc)!important}
 #PersonaManagement:not(.ssa-sea-panel) .ssa-note-dialog{background:var(--SmartThemeBlurTintColor,#292b30);color:var(--SmartThemeBodyColor)}
+
+/* v1.0.12: right-handed batch controls and aligned settings. */
+#ssa-root .ssa-batchbar{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#ssa-root .ssa-batch-count{flex:0 0 auto;white-space:nowrap}
+#ssa-root .ssa-batch-actions{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-left:auto;max-width:100%;flex-wrap:wrap}
+#ssa-root .ssa-batch-actions button{width:auto;flex:0 0 auto;white-space:nowrap;margin:0;padding:4px 6px}
+#ssa-root .ssa-settings-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch}
+#ssa-root .ssa-settings-grid>button{grid-column:span 2;width:100%;box-sizing:border-box;min-height:34px;height:100%;padding:5px 3px;white-space:normal;overflow-wrap:anywhere;margin:0}
+#ssa-root .ssa-settings-grid>button:nth-child(n+4){grid-column:span 3}
+#ssa-root .ssa-settings label{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,1fr);align-items:center;gap:8px}
+#ssa-root .ssa-settings label select{width:100%;min-width:0;margin:0;box-sizing:border-box}
+#ssa-root .ssa-settings label input[type=checkbox]{justify-self:end}
+#ssa-root .ssa-filter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ssa-root .ssa-filter-options:last-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr)}
+#ssa-root .ssa-filter-options button{width:100%;min-width:0;margin:0;padding:4px 2px;white-space:nowrap;box-sizing:border-box}
