@@ -155,3 +155,20 @@
 #PersonaManagement .ssa-description-delete{margin-left:auto!important;flex:0 0 auto;color:#ad4f4f!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:3px 6px;min-width:24px}
 #PersonaManagement .ssa-description-delete[hidden]{display:none!important}
 #PersonaManagement .ssa-create-persona{padding:3px 7px!important}
+
+/* v1.0.9: themed notes and distinct secondary text */
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="sea"]{--ssa-persona-note:#527e98}
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="porcelain"]{--ssa-persona-note:#647e91}
+#PersonaManagement.ssa-sea-panel[data-ssa-theme="letter"]{--ssa-persona-note:#85704f}
+#PersonaManagement #ssa-root .ssa-persona-note{color:var(--ssa-persona-note,currentColor)!important;opacity:.88;overflow-wrap:anywhere;white-space:pre-wrap}
+#PersonaManagement #ssa-root:not(.sea) .ssa-persona-note{color:inherit!important;opacity:.65}
+#PersonaManagement.ssa-sea-panel[data-ssa-theme] .ssa-description-delete,#PersonaManagement .ssa-description-delete i{color:#ad4f4f!important}
+#PersonaManagement .ssa-note-dialog{box-sizing:border-box;width:min(88vw,420px);max-width:calc(100vw - 24px);max-height:85dvh;overflow:auto;padding:14px;border:1px solid var(--SmartThemeBorderColor);border-radius:13px;background:var(--paper,var(--SmartThemeBlurTintColor,#292b30));color:var(--SmartThemeBodyColor);box-shadow:0 10px 36px #0004;text-align:left}
+#PersonaManagement .ssa-note-dialog::backdrop{background:#0006}
+#PersonaManagement .ssa-note-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:600}
+#PersonaManagement .ssa-note-dialog-header button{flex:none;width:auto;border:0;background:transparent;padding:4px 7px}
+#PersonaManagement .ssa-note-dialog textarea{display:block;width:100%;box-sizing:border-box;min-height:100px;resize:vertical;margin:0;padding:9px;font:inherit;color:inherit}
+#PersonaManagement .ssa-note-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#PersonaManagement .ssa-note-dialog-actions button{width:auto;min-width:60px;padding:5px 12px}
+#PersonaManagement.ssa-sea-panel .ssa-note-dialog .ssa-note-save{background:var(--wash,#d7edfc)!important}
+#PersonaManagement:not(.ssa-sea-panel) .ssa-note-dialog{background:var(--SmartThemeBlurTintColor,#292b30);color:var(--SmartThemeBodyColor)}
