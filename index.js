@@ -1,7 +1,7 @@
 import { power_user } from '../../../power-user.js';
 import { chat, chat_metadata, saveMetadata, characters, getRequestHeaders, saveSettings, saveSettingsDebounced, eventSource, event_types, getThumbnailUrl } from '../../../../script.js';
 import { groups } from '../../../group-chats.js';
-import { getCurrentConnectionObj, getUserAvatars, setUserAvatar, user_avatar } from '../../../personas.js';
+import { getCurrentConnectionObj, getUserAvatars, setUserAvatar, user_avatar, updatePersonaConnectionsAvatarList } from '../../../personas.js';
 import { extension_settings, extensionTypes } from '../../../extensions.js';
 
 import { timestampToMoment } from '../../../utils.js';
@@ -50,7 +50,7 @@ function openNoteEditor(id){
 async function createTier(id){if(cfg.parents[id]){alert('请从主档案创建档位');return}const before=new Set(await getUserAvatars(false));await setUserAvatar(id);const btn=document.querySelector('#persona_duplicate_button');if(!btn){alert('原生复制按钮不可用');return}btn.click();alert('请在原生复制窗口确认，复制完成后使用「关联已有档位」建立关系。新档位仍是独立原生人设。');menu=null;render()}
 function renderSettings(p){const s=el('div','ssa-settings');const line=(label,fn)=>{const l=el('label','',label);fn(l);s.append(l)};line('主题',l=>select([['native','跟随酒馆'],['sea','海盐蓝'],['porcelain','青花瓷'],['letter','旧时笺']],cfg.options.theme,v=>set('theme',v),l));for(const [k,t] of [['perPage','每页角色'],['inner','初始人设数']])line(t,l=>select([['5','5'],['10','10'],['20','20']],String(cfg.options[k]),v=>set(k,Number(v)),l));for(const [k,t] of [['auto','自动展开当前角色'],['count','显示人设数量'],['summary','显示描述摘要']])line(t,l=>checkbox(cfg.options[k],v=>set(k,v),l));const b=el('div','ssa-toolbar ssa-settings-grid');button('导出配置',exportConfig,b);button('导入配置',importConfig,b);button('重新读取绑定',refresh,b);button('恢复默认设置',()=>{cfg.options={...defaults};save();render()},b);button('原生列表',()=>{root.hidden=true;setArchiveControls(false);document.querySelector('#PersonaManagement')?.classList.remove('ssa-sea-panel');document.querySelector('#create_dummy_persona')?.parentElement?.classList.remove('ssa-native-hidden');native.classList.remove('ssa-native-hidden');document.querySelector('#ssa-return').hidden=false},b);s.append(b);p.append(s)}
 
-const VERSION='1.0.12';
+const VERSION='1.0.13';
 let updateState='unknown',updateMessage='',updateBusy=false,filterOpen=false,lastUpdateCheck=0;
 function extensionTarget(){
  const id=Object.keys(extensionTypes).find(x=>x.split('/').pop()==='sea-salt-persona-archive');
@@ -219,13 +219,42 @@ function onUserMessage(index){
  readActivity(k,[msg]);if(activitySort()&&root&&!root.hidden)render();
 }
 
+let creatingPersona=false;
+async function createBoundPersona(){
+ if(creatingPersona)return;
+ const nativeButton=document.querySelector('#create_dummy_persona');if(!nativeButton)return;
+ const connection=getCurrentConnectionObj();
+ if(!connection?.id){nativeButton.click();return}
+ const target={type:connection.type,id:connection.id};
+ const before=new Set(Object.keys(power_user.personas));
+ creatingPersona=true;
+ try{
+  const pending=jQuery(nativeButton).triggerHandler('click');
+  if(!pending||typeof pending.then!=='function'){globalThis.toastr?.warning('当前酒馆版本无法确认创建结果，请手动绑定');return}
+  await pending;
+  const created=Object.keys(power_user.personas).filter(id=>!before.has(id));
+  if(!created.length)return;
+  if(created.length!==1){globalThis.toastr?.warning('检测到多个人设变化，请手动绑定');return}
+  const id=created[0],desc=power_user.persona_descriptions[id];if(!desc)return;
+  const existing=Array.isArray(desc.connections)?desc.connections:[];
+  if(!existing.some(c=>c.type===target.type&&String(c.id)===String(target.id)))desc.connections=[...existing,target];
+  await saveSettings();
+  const next=await getUserAvatars(false);if(Array.isArray(next))avatars=next;
+  const k=key(target);expanded.add(k);if(current()===k){selectedFolder=k;focus=k;page=0}
+  if(filter==='unbound')filter='all';
+  render();
+  if(user_avatar===id)updatePersonaConnectionsAvatarList();
+  globalThis.toastr?.success('新人设已绑定至 '+title(k));
+ }catch(e){console.error(KEY,e);globalThis.toastr?.warning('创建或绑定未能确认，请检查人设列表')}
+ finally{creatingPersona=false}
+}
 function setArchiveControls(enabled){
  const originalDelete=document.querySelector('#persona_delete_button');
  originalDelete?.classList.toggle('ssa-native-hidden',enabled);
  const heading=document.querySelector('#persona_description')?.previousElementSibling;
  if(!heading||heading.tagName!=='H4')return;
  let create=heading.querySelector('.ssa-create-persona');
- if(!create){create=button('创建',()=>document.querySelector('#create_dummy_persona')?.click(),heading,'创建新人设');create.classList.add('ssa-create-persona');}
+ if(!create){create=button('创建',()=>void createBoundPersona(),heading,'创建新人设');create.classList.add('ssa-create-persona');}
  create.hidden=!enabled;
  let del=heading.querySelector('.ssa-description-delete');
  if(!del){del=iconButton('fa-skull','删除当前人设（U）',()=>document.querySelector('#persona_delete_button')?.click(),heading);del.classList.add('ssa-description-delete');heading.insertBefore(del,create);}
